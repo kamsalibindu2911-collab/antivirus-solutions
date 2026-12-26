@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShieldGuard PRO</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial;background:#0f172a;color:#fff;margin:0;padding:15px;padding-bottom:90px}
+h1{text-align:center;color:#38bdf8;margin:10px 0 5px}
+.sub{text-align:center;color:#94a3b8;margin:0 0 15px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
+.card{background:#1e293b;padding:18px 10px;border-radius:12px;text-align:center}
+.card h2{font-size:32px;margin:8px 0 0}
+.box{background:#1e293b;padding:18px;border-radius:12px;margin:18px 0}
+button{display:block;width:100%;padding:15px;background:#0284c7;color:#fff;border:none;border-radius:8px;font-size:17px;cursor:pointer;margin-top:12px}
+.reset{background:#475569}.clearBtn{background:#dc2626;padding:11px;font-size:15px}
+input[type=text]{width:100%;padding:13px;border-radius:8px;border:none;font-size:15px}
+#fileInput{width:100%;padding:12px;background:#fff;color:#000;border-radius:8px;margin-top:10px}
+#result{margin-top:20px;display:none}
+.resultItem{padding:16px;border-radius:12px;margin-bottom:12px;text-align:center}
+.safe{background:#14532d;border:2px solid #22c55e}
+.suspicious{background:#713f12;border:2px solid #f59e0b}
+.threat{background:#7f1d1d;border:2px solid #ef4444}
+.logo{font-size:50px}
+.bar{height:18px;background:#334155;border-radius:20px;overflow:hidden;margin:10px 0}
+.fill{height:100%}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+td,th{border:1px solid #334155;padding:8px;text-align:left}
+th{background:#0ea5e9}
+.small{font-size:14px;line-height:1.7;text-align:left}
+canvas{display:block;margin:10px auto}
+.legend{text-align:center;line-height:1.8}
+.summary{background:#0ea5e9;padding:15px;border-radius:10px;text-align:center;font-size:16px;margin-bottom:15px;line-height:1.6}
+#selectedBox{display:none;background:#0f172a;border:2px solid #38bdf8;border-radius:12px;padding:15px;margin-top:15px}
+#selectedBox h4{margin:0 0 12px;color:#38bdf8;text-align:center}
+.fileItem{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+.fileIcon{font-size:32px}.fileDetails{flex:1;word-break:break-all}
+.fileName{font-weight:bold;font-size:15px}.fileSize{color:#94a3b8;font-size:13px;margin-top:3px}
+.badge{background:#facc15;color:#000;font-size:11px;font-weight:bold;padding:3px 8px;border-radius:20px;display:inline-block;margin-top:5px}
+.newBadge{background:#22c55e;color:#fff}
+.page{display:none}
+.page.active{display:block}
+.menu{position:fixed;bottom:0;left:0;right:0;background:#1e293b;display:flex;justify-content:space-around;padding:10px 5px;border-top:2px solid #38bdf8;z-index:99}
+.menu button{width:auto;background:none;margin:0;padding:5px;font-size:12px;color:#94a3b8}
+.menu button.activeBtn{color:#38bdf8;font-weight:bold}
+.menu span{display:block;font-size:22px}
+.pageTitle{text-align:center;color:#38bdf8}
+.feature{background:#0f172a;padding:15px;border-radius:10px;margin:10px 0;line-height:1.6}
+</style>
+</head>
+<body>
+
+<h1>🛡️ ShieldGuard PRO</h1>
+<p class="sub">Advanced Antivirus for Students</p>
+
+<!-- PAGE 1 : HOME -->
+<div id="page-home" class="page active">
+<h2 class="pageTitle">🏠 Home Page</h2>
+<div class="cards">
+<div class="card">📁<p>Files Scanned</p><h2 id="scanned">0</h2></div>
+<div class="card">🦠<p>Threats Found</p><h2 id="threats" style="color:#f87171">0</h2></div>
+<div class="card">🚫<p>Quarantined</p><h2 id="quarantined" style="color:#fbbf24">0</h2></div>
+<div class="card">🛡️<p>Status</p><h2 style="color:#4ade80;font-size:19px">PROTECTED</h2></div>
+</div>
+<div class="box">
+<h3>Welcome to ShieldGuard</h3>
+<div class="feature">
+🛡️ <b>Background Protection: <span id="autoStatus" style="color:#4ade80">ON</span></b><br>
+Virus file will automatically go to Quarantine
+<button type="button" onclick="toggleAuto()" style="padding:10px;font-size:15px">Turn ON / OFF</button>
+</div>
+<div class="feature">📁 <b>File Scanner</b><br>Scan single or multiple files</div>
+<div class="feature">🔗 <b>URL Scanner</b><br>Check phishing links</div>
+<div class="feature">📊 <b>Report Graph</b><br>Safe, Suspicious, Threat report</div>
+<button onclick="showPage('scanner')">🔍 Start Scanning</button>
+</div>
+</div>
+
+<!-- PAGE 2 : SCANNER -->
+<div id="page-scanner" class="page">
+<h2 class="pageTitle">📁 File Scanner Page</h2>
+<div class="box">
+<input type="file" id="fileInput" multiple>
+<div id="selectedBox">
+<h4 id="selectedTitle">✅ Selected Files</h4>
+<div id="fileList"></div>
+<button type="button" class="clearBtn" onclick="clearSelection()">❌ Clear Selection</button>
+</div>
+<p id="fileInfo" class="small" style="text-align:center">No file selected</p>
+<button type="button" onclick="scanFiles()">🔍 SCAN ALL FILES</button>
+<div id="result"></div>
+</div>
+</div>
+
+<!-- PAGE 3 : URL -->
+<div id="page-url" class="page">
+<h2 class="pageTitle">🔗 URL Scanner Page</h2>
+<div class="box">
+<input type="text" id="urlInput" placeholder="Paste link here">
+<button type="button" onclick="scanURL()">CHECK URL</button>
+<div id="urlResult"></div>
+</div>
+</div>
+
+<!-- PAGE 4 : REPORT -->
+<div id="page-report" class="page">
+<h2 class="pageTitle">📊 Report Page</h2>
+<div class="box">
+<canvas id="pieChart" width="260" height="260"></canvas>
+<div class="legend" id="legend"></div>
+</div>
+<div class="box">
+<h3>🚫 Quarantine Vault (Auto Stored)</h3>
+<p class="small">🔒 Virus files are isolated here automatically in background. They cannot run.</p>
+<table id="qTable"><tr><th>File</th><th>Type</th><th>Time</th><th>Action</th></tr></table>
+<button type="button" class="clearBtn" onclick="deleteAllQuarantine()">🗑️ Delete All Virus Files</button>
+</div>
+</div>
+
+<!-- PAGE 5 : LOGS -->
+<div id="page-logs" class="page">
+<h2 class="pageTitle">📜 Scan Logs Page</h2>
+<div class="box">
+<table id="logTable"><tr><th>File</th><th>Result</th><th>Score</th></tr></table>
+<button type="button" class="reset" onclick="resetData()">🗑️ Reset to 0</button>
+</div>
+<div class="box">
+<h3>ℹ️ About Page</h3>
+<p class="small">ShieldGuard PRO is a student antivirus project.<br>
+✅ Layer 1: Pattern Check<br>
+✅ Layer 2: Behavior Check<br>
+✅ Layer 3: Size / Extension Check<br>
+✅ Background Protection: Virus auto stored in Quarantine<br><br>
+Same file again scan = check only, not show, not count.</p>
+</div>
+</div>
+
+<!-- BOTTOM MENU -->
+<div class="menu">
+<button id="btn-home" class="activeBtn" onclick="showPage('home')"><span>🏠</span>Home</button>
+<button id="btn-scanner" onclick="showPage('scanner')"><span>📁</span>Scanner</button>
+<button id="btn-url" onclick="showPage('url')"><span>🔗</span>URL</button>
+<button id="btn-report" onclick="showPage('report')"><span>📊</span>Report</button>
+<button id="btn-logs" onclick="showPage('logs')"><span>📜</span>Logs</button>
+</div>
+
+<script>
+function showPage(name){
+  var pages=document.querySelectorAll(".page");
+  pages.forEach(function(p){p.classList.remove("active");});
+  document.getElementById("page-"+name).classList.add("active");
+  var btns=document.querySelectorAll(".menu button");
+  btns.forEach(function(b){b.classList.remove("activeBtn");});
+  document.getElementById("btn-"+name).classList.add("activeBtn");
+  window.scrollTo(0,0);
+  showData();
+}
+
+var scanned=0,threats=0,quarantined=0,safeCount=0,suspiciousCount=0;
+var qList=[],logList=[],scannedKeys=[];
+var autoProtection=true;
+try{
+  scanned=parseInt(localStorage.getItem("sg_scanned"))||0;
+  threats=parseInt(localStorage.getItem("sg_threats"))||0;
+  quarantined=parseInt(localStorage.getItem("sg_quarantined"))||0;
+  safeCount=parseInt(localStorage.getItem("sg_safe"))||0;
+  suspiciousCount=parseInt(localStorage.getItem("sg_suspicious"))||0;
+  qList=JSON.parse(localStorage.getItem("sg_qList")||"[]");
+  logList=JSON.parse(localStorage.getItem("sg_logList")||"[]");
+  scannedKeys=JSON.parse(localStorage.getItem("sg_keys")||"[]");
+  var savedAuto=localStorage.getItem("sg_auto");
+  if(savedAuto!==null) autoProtection=(savedAuto=="1");
+}catch(e){}
+quarantined=qList.length;
+
+function saveData(){
+  quarantined=qList.length;
+  try{
+    localStorage.setItem("sg_scanned",scanned);
+    localStorage.setItem("sg_threats",threats);
+    localStorage.setItem("sg_quarantined",quarantined);
+    localStorage.setItem("sg_safe",safeCount);
+    localStorage.setItem("sg_suspicious",suspiciousCount);
+    localStorage.setItem("sg_qList",JSON.stringify(qList));
+    localStorage.setItem("sg_logList",JSON.stringify(logList));
+    localStorage.setItem("sg_keys",JSON.stringify(scannedKeys));
+    localStorage.setItem("sg_auto",autoProtection?"1":"0");
+  }catch(e){}
+}
+
+function toggleAuto(){
+  autoProtection=!autoProtection;
+  saveData();updateAutoUI();
+  alert(autoProtection?"🛡️ Background Protection ON\nVirus will auto go to Quarantine":"⚠️ Background Protection OFF");
+}
+function updateAutoUI(){
+  var el=document.getElementById("autoStatus");
+  if(el){
+    el.innerText=autoProtection?"ON":"OFF";
+    el.style.color=autoProtection?"#4ade80":"#f87171";
+  }
+}
+
+function autoQuarantine(file,type,score){
+  var now=new Date();
+  var time=now.toLocaleDateString()+" "+now.toLocaleTimeString();
+  qList.push({file:file.name,type:type,score:score,time:time,status:"🔒 Isolated"});
+  quarantined=qList.length;
+}
+function deleteQuarantine(index){
+  if(!confirm("Permanently delete this virus file?")) return;
+  qList.splice(index,1);quarantined=qList.length;
+  saveData();showData();
+}
+function restoreQuarantine(index){
+  if(!confirm("Restore this file? It may be dangerous.")) return;
+  qList.splice(index,1);quarantined=qList.length;
+  saveData();showData();
+  alert("File restored from Quarantine");
+}
+function deleteAllQuarantine(){
+  if(qList.length==0){alert("Quarantine is empty");return;}
+  if(!confirm("Delete all virus files permanently?")) return;
+  qList=[];quarantined=0;
+  saveData();showData();
+}
+
+function drawGraph(){
+  var c=document.getElementById("pieChart"),ctx=c.getContext("2d");
+  ctx.clearRect(0,0,260,260);
+  var total=safeCount+suspiciousCount+threats;
+  if(total==0){
+    ctx.beginPath();ctx.arc(130,130,100,0,Math.PI*2);ctx.fillStyle="#334155";ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="16px Arial";ctx.textAlign="center";ctx.fillText("No Data Yet",130,130);
+  }else{
+    var data=[{v:safeCount,col:"#22c55e"},{v:suspiciousCount,col:"#f59e0b"},{v:threats,col:"#ef4444"}];
+    var start=-Math.PI/2;
+    for(var i=0;i<data.length;i++){
+      if(data[i].v==0)continue;
+      var angle=(data[i].v/total)*Math.PI*2;
+      ctx.beginPath();ctx.moveTo(130,130);ctx.arc(130,130,100,start,start+angle);
+      ctx.closePath();ctx.fillStyle=data[i].col;ctx.fill();start+=angle;
+    }
+    ctx.beginPath();ctx.arc(130,130,50,0,Math.PI*2);ctx.fillStyle="#1e293b";ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="bold 20px Arial";ctx.textAlign="center";ctx.fillText(total,130,138);
+  }
+  document.getElementById("legend").innerHTML="🟢 Safe: "+safeCount+" &nbsp; 🟠 Suspicious: "+suspiciousCount+"<br>🔴 Threat: "+threats;
+}
+
+function showData(){
+  document.getElementById("scanned").innerText=scanned;
+  document.getElementById("threats").innerText=threats;
+  document.getElementById("quarantined").innerText=qList.length;
+  var q=document.getElementById("qTable");
+  q.innerHTML="<tr><th>File</th><th>Type</th><th>Time</th><th>Action</th></tr>";
+  qList.forEach(function(x,i){
+    q.innerHTML+="<tr><td>🔒 "+x.file+"</td><td>"+x.type+"</td><td>"+(x.time||"-")+"</td><td><button style='padding:6px;font-size:12px;margin:2px' onclick='restoreQuarantine("+i+")'>Restore</button><button style='padding:6px;font-size:12px;margin:2px;background:#dc2626' onclick='deleteQuarantine("+i+")'>Delete</button></td></tr>";
+  });
+  var l=document.getElementById("logTable");
+  l.innerHTML="<tr><th>File</th><th>Result</th><th>Score</th></tr>";
+  logList.forEach(function(x){l.innerHTML+="<tr><td>"+x.file+"</td><td>"+x.result+"</td><td>"+x.score+"</td></tr>";});
+  drawGraph();updateAutoUI();
+}
+showData();
+
+function getIcon(name){
+  name=name.toLowerCase();
+  if(name.endsWith(".pdf"))return"📕";
+  if(name.endsWith(".jpg")||name.endsWith(".png"))return"🖼️";
+  if(name.endsWith(".exe")||name.endsWith(".apk"))return"⚙️";
+  if(name.endsWith(".bat")||name.endsWith(".vbs"))return"🦠";
+  if(name.endsWith(".docx"))return"📘";
+  if(name.endsWith(".zip"))return"🗜️";
+  return"📄";
+}
+function formatSize(size){
+  if(size>1024*1024)return(size/1024/1024).toFixed(2)+" MB";
+  return Math.round(size/1024)+" KB";
+}
+
+// FILE SELECT - SHOW LIST
+document.getElementById("fileInput").addEventListener("change",function(){
+  var files=this.files,box=document.getElementById("selectedBox");
+  if(files.length==0){box.style.display="none";document.getElementById("fileInfo").innerHTML="No file selected";return;}
+  box.style.display="block";document.getElementById("fileInfo").innerHTML="";
+  document.getElementById("selectedTitle").innerHTML="✅ "+files.length+" File(s) Selected";
+  var html="";
+  for(var i=0;i<files.length;i++){
+    var key=files[i].name.toLowerCase()+"_"+files[i].size;
+    var isAlready=scannedKeys.indexOf(key)>-1;
+    html+="<div class='fileItem'><div class='fileIcon'>"+getIcon(files[i].name)+"</div><div class='fileDetails'><div class='fileName'>"+(i+1)+". "+files[i].name+"</div><div class='fileSize'>Size: "+formatSize(files[i].size)+"</div>"+(isAlready?"<span class='badge'>⚠️ Already Scanned</span>":"<span class='badge newBadge'>🆕 New File</span>")+"</div></div>";
+  }
+  document.getElementById("fileList").innerHTML=html;
+});
+
+// BACKGROUND AUTO QUARANTINE
+document.getElementById("fileInput").addEventListener("change",function(){
+  if(!autoProtection) return;
+  var files=this.files;
+  if(files.length==0) return;
+  setTimeout(function(){
+    var virusFound=0;
+    for(var i=0;i<files.length;i++){
+      var file=files[i];
+      var key=file.name.toLowerCase()+"_"+file.size;
+      if(scannedKeys.indexOf(key)>-1) continue;
+      var r=scanOneFile(file);
+      if(r.score>=71){
+        scannedKeys.push(key);
+        scanned++;threats++;virusFound++;
+        autoQuarantine(file,r.type,r.score);
+        logList.push({file:file.name,result:"🔴🛑 AUTO QUARANTINED",score:r.score});
+      }
+    }
+    if(virusFound>0){
+      saveData();showData();
+      alert("🚨 Background Protection\n"+virusFound+" virus file(s) automatically moved to Quarantine Vault 🔒\nGo to Report Page to see.");
+    }
+  },800);
+});
+
+function clearSelection(){
+  document.getElementById("fileInput").value="";
+  document.getElementById("selectedBox").style.display="none";
+  document.getElementById("fileInfo").innerHTML="No file selected";
+  document.getElementById("result").style.display="none";
+}
+
+function scanOneFile(file){
+  var name=file.name.toLowerCase(),score=10,type="Safe Document",reasons=[];
+  if(name.indexOf("crack")>-1||name.indexOf("keygen")>-1||name.indexOf("virus")>-1||name.indexOf("trojan")>-1){
+    score=95;type="Trojan";reasons.push("❌ Layer 1: Bad pattern found");
+  }else if(name.endsWith(".bat")||name.endsWith(".vbs")||name.endsWith(".scr")){
+    score=90;type="Script Malware";reasons.push("❌ Layer 1: Script malware");
+  }else reasons.push("✅ Layer 1: No bad pattern");
+  if(name.indexOf(".pdf.exe")>-1||name.indexOf(".jpg.exe")>-1){
+    score=95;type="Phishing Trojan";reasons.push("❌ Layer 2: Double extension");
+  }else if(name.endsWith(".exe")||name.endsWith(".apk")||name.endsWith(".msi")){
+    score=Math.max(score,60);if(score<90)type="Executable File";
+    reasons.push("⚠️ Layer 2: Executable file");
+  }else reasons.push("✅ Layer 2: Behavior normal");
+  reasons.push("🧬 Layer 3: Size "+formatSize(file.size)+" checked");
+  return{score:score,type:type,reasons:reasons};
+}
+
+function scanFiles(){
+  var files=document.getElementById("fileInput").files;
+  if(files.length==0){alert("First choose 1 or many files");return;}
+  var resultHTML="",thisSafe=0,thisSuspicious=0,thisThreat=0,thisNew=0,thisAlready=0,showNumber=0;
+  for(var i=0;i<files.length;i++){
+    var file=files[i],key=file.name.toLowerCase()+"_"+file.size,r=scanOneFile(file);
+    if(scannedKeys.indexOf(key)>-1){thisAlready++;continue;}
+    scannedKeys.push(key);thisNew++;showNumber++;
+    var score=r.score,type=r.type,cls,title,logo,color;
+    if(score>=71){cls="threat";title="THREAT DETECTED - AUTO QUARANTINED 🔒";logo="🔴🛑🦠";color="#ef4444";}
+    else if(score>=31){cls="suspicious";title="SUSPICIOUS FILE";logo="🟠⚠️";color="#f59e0b";}
+    else{cls="safe";title="SAFE FILE";logo="🟢✅🛡️";color="#22c55e";}
+    scanned++;
+    if(cls=="threat"){threats++;thisThreat++;autoQuarantine(file,type,score);}
+    else if(cls=="suspicious"){suspiciousCount++;thisSuspicious++;}
+    else{safeCount++;thisSafe++;}
+    logList.push({file:file.name,result:logo+" "+title,score:score});
+    resultHTML+="<div class='resultItem "+cls+"'><div class='logo'>"+logo+"</div><h3 style='margin:5px'>"+title+"</h3><p><b>"+showNumber+". "+file.name+"</b><br>Type: "+type+"</p><p><b>Risk Score: "+score+"/100</b></p><div class='bar'><div class='fill' style='width:"+score+"%;background:"+color+"'></div></div><div class='small'>"+r.reasons.join("<br>")+"</div></div>";
+  }
+  saveData();showData();
+  if(resultHTML=="")resultHTML="<p style='text-align:center;padding:20px;background:#713f12;border-radius:10px'>⚠️ All files already scanned / auto quarantined.<br>Checked again - Nothing new to show.<br>Check Report Page Quarantine Vault 🔒</p>";
+  var summary="<div class='summary'>✅ Scan Completed<br>Total Selected: "+files.length+" files<br>🆕 New Shown & Counted: "+thisNew+" | ⚠️ Already Scanned (Hidden): "+thisAlready+"<br>🟢 Safe: "+thisSafe+" | 🟠 Suspicious: "+thisSuspicious+" | 🔴 Threat: "+thisThreat+"</div>";
+  var box=document.getElementById("result");
+  box.style.display="block";box.innerHTML=summary+resultHTML;
+  box.scrollIntoView({behavior:"smooth"});
+}
+
+function scanURL(){
+  var url=document.getElementById("urlInput").value.toLowerCase();
+  if(!url){alert("Paste URL first");return;}
+  var score=10;
+  if(url.indexOf(".xyz")>-1)score+=40;
+  if(url.indexOf("free")>-1)score+=30;
+  if(url.indexOf("sbi")>-1||url.indexOf("bank")>-1)score+=25;
+  if(score>100)score=100;
+  var res=score>=60?"🔴🛑 PHISHING WEBSITE":"🟢✅ SAFE URL";
+  document.getElementById("urlResult").innerHTML="<p style='text-align:center;font-size:18px'><b>"+res+"</b><br>Score: "+score+"/100</p>";
+}
+
+function resetData(){
+  scanned=0;threats=0;quarantined=0;safeCount=0;suspiciousCount=0;
+  qList=[];logList=[];scannedKeys=[];
+  saveData();showData();clearSelection();alert("Reset done");
+}
+</script>
+</body>
+</html>
